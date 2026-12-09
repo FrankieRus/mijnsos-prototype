@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magento Hyvä Preview · Het beste alarmhorloge voor ouderen (2027) · mijnSOS</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #eef2f5;
+    color: #1f2937;
+    line-height: 1.62;
+  }
+
+  /* Bovenste preview-balk (niet onderdeel van Magento) */
+  .preview-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #111827;
+    color: #f9fafb;
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+  .preview-bar .badge {
+    background: #009CA6;
+    color: #fff;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 11.5px;
+    margin-right: 8px;
+  }
+  .view-btns { display: flex; gap: 6px; }
+  .view-btns button {
+    background: #374151;
+    color: #e5e7eb;
+    border: none;
+    padding: 6px 13px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .view-btns button.active { background: #009CA6; color: #fff; }
+  .view-btns button:hover { opacity: 0.92; }
+
+  /* Viewport container voor Desktop / Mobiel toggle */
+  .stage {
+    transition: max-width 0.25s ease;
+    margin: 0 auto;
+    background: #f5f7f8;
+    min-height: 100vh;
+  }
+  .stage.mobile {
+    max-width: 412px;
+    margin: 18px auto 40px;
+    border: 10px solid #1f2937;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.22);
+  }
+
+  /* Gesimuleerde mijnSOS Hyvä-siteheader */
+  .top-usp {
+    background: #0e4a50;
+    color: #e6f6f7;
+    font-size: 12px;
+    padding: 7px 16px;
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+  .site-header {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .logo {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0e4a50;
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: #009CA6; }
+  .nav {
+    display: flex;
+    gap: 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    flex-wrap: wrap;
+  }
+  .nav .cta-nav {
+    background: #eef8f9;
+    color: #007982;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+  .stage.mobile .nav { display: none; }
+
+  /* Breadcrumb + Amasty Blog container */
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 18px 18px 48px;
+  }
+  .breadcrumbs {
+    font-size: 12.5px;
+    color: #64748b;
+    margin-bottom: 14px;
+  }
+  .breadcrumbs a { color: #007982; text-decoration: none; }
+
+  .amblog-post-container {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    padding: 32px 38px 36px;
+  }
+  .stage.mobile .amblog-post-container {
+    padding: 20px 16px 26px;
+  }
+
+  .amblog-title {
+    font-size: 28px;
+    line-height: 1.24;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 10px;
+  }
+  .stage.mobile .amblog-title { font-size: 22px; }
+
+  .amblog-meta {
+    font-size: 13px;
+    color: #64748b;
+    padding-bottom: 16px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* Hyvä prose styling */
+  .prose { font-size: 15.5px; color: #1f2937; }
+  .stage.mobile .prose { font-size: 14.5px; }
+  .prose h2 {
+    font-size: 21px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 28px 0 10px;
+    line-height: 1.3;
+  }
+  .prose h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 20px 0 8px;
+  }
+  .prose p { margin: 0 0 14px; }
+  .prose ul { margin: 0 0 16px; padding-left: 22px; }
+  .prose li { margin-bottom: 7px; }
+  .prose a { color: #007982; text-decoration: underline; }
+
+  /* Amasty velden-kaart voor redactie */
+  .admin-panel {
+    display: none;
+    max-width: 920px;
+    margin: 18px auto 40px;
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 22px 26px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .admin-panel.show { display: block; }
+  .admin-panel h2 { margin: 0 0 12px; font-size: 18px; color: #0e4a50; border-bottom: 2px solid #009CA6; padding-bottom: 6px; }
+  .field-row { margin-bottom: 12px; }
+  .field-row label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px; text-transform: uppercase; }
+  .field-val {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 8px 11px;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    color: #0f172a;
+  }
+</style>
+</head>
+<body>
+
+<div class="preview-bar">
+  <div>
+    <span class="badge">MAGENTO 2 · HYVÄ PREVIEW</span>
+    <strong>Zo ziet "1 blog verbeterd" er live uit in Amasty Blog op mijnsos.nl</strong>
+  </div>
+  <div class="view-btns">
+    <button id="btnDesktop" class="active" onclick="setView('desktop')">Desktop-weergave</button>
+    <button id="btnMobile" onclick="setView('mobile')">Mobiel (smartphone)</button>
+    <button id="btnAdmin" onclick="setView('admin')">4 losse Magento-velden</button>
+  </div>
+</div>
+
+<!-- Losse Magento-velden tab -->
+<div id="adminPanel" class="admin-panel">
+  <h2>In te vullen velden in Magento Admin (Content → Amasty Blog → Posts)</h2>
+  <div class="field-row">
+    <label>Post Title (H1)</label>
+    <div class="field-val">Het beste alarmhorloge voor ouderen (2027): waar let u op?</div>
+  </div>
+  <div class="field-row">
+    <label>URL Key (LATEN STAAN i.v.m. huidige positie 8 in Google)</label>
+    <div class="field-val">het-beste-alarmhorloge-voor-ouderen-in-2026-waar-let-je-op</div>
+  </div>
+  <div class="field-row">
+    <label>Meta Title (59 tekens)</label>
+    <div class="field-val">Beste alarmhorloge voor ouderen (2027): 3 modellen vergeleken</div>
+  </div>
+  <div class="field-row">
+    <label>Meta Description (156 tekens)</label>
+    <div class="field-val">Vergelijk 4G-alarmhorloges met valdetectie en GPS — zonder meldkamer. Vanaf € 129, gebruiksklaar geleverd. Bekijk de tabel en kies in 1 minuut het beste model.</div>
+  </div>
+  <div class="field-row">
+    <label>Full Content (plakken via knop 'Show / Hide Editor' of &lt;&gt; Broncode in Amasty Blog)</label>
+    <div class="field-val" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+      <span id="copyStatus">Klik op de knop om de schone, Hyvä-veilige HTML direct te kopiëren.</span>
+      <button onclick="copyMagentoHtml()" style="background:#009CA6; color:#fff; border:none; padding:7px 14px; border-radius:5px; font-weight:700; cursor:pointer; font-size:12.5px;">Kopieer schone Magento-HTML</button>
+    </div>
+  </div>
+</div>
+
+<!-- Live simulatie van mijnsos.nl Hyvä + Amasty Blog -->
+<div id="stage" class="stage">
+  <div class="top-usp">
+    <span>★ Klantenbeoordeling: <strong>8,9 uit 1.210 reviews</strong></span>
+    <span>✓ Werkdagen vóór 13.00 uur besteld = vandaag verzonden</span>
+    <span>☎ Persoonlijk advies: <strong>040-3113777</strong></span>
+  </div>
+  <header class="site-header">
+    <div class="logo">mijn<span>SOS</span></div>
+    <nav class="nav">
+      <span>Alarmhorloges</span>
+      <span>Noodknoppen</span>
+      <span>Thuisalarm</span>
+      <span>Servicepakketten</span>
+      <span class="cta-nav">Keuzehulp</span>
+      <span>Blog</span>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumbs">
+      <a href="#">Home</a> › <a href="#">Blog</a> › Het beste alarmhorloge voor ouderen (2027): waar let u op?
+    </div>
+
+    <article class="amblog-post-container">
+      <h1 class="amblog-title">Het beste alarmhorloge voor ouderen (2027): waar let u op?</h1>
+      <div class="amblog-meta">
+        <span>Bijgewerkt: december 2026</span>
+        <span>·</span>
+        <span>Leestijd: 5 minuten</span>
+        <span>·</span>
+        <span>Door de redactie van mijnSOS</span>
+      </div>
+
+      <div class="prose">
+        <p>Wij zien bij mijnSOS dagelijks dezelfde vraag terug van kinderen van alleenwonende ouders: welk alarmhorloge werkt ook echt op het moment dat iemand valt, thuis én buiten? Daarom is ons directe antwoord helder: het beste alarmhorloge voor ouderen is een mobiel 4G-horloge met automatische valdetectie, gps-locatiebepaling en een betrouwbare 4G-simkaart (ook voor het telefoongesprek, nu 2G eind 2027 verdwijnt). U kiest bij mijnSOS zelf of u een eigen simkaart gebruikt of het horloge gebruiksklaar laat leveren met een servicepakket zonder meldkamer.</p>
+
+        <!-- BLOK 1 -->
+        <div style="background:#eef8f9; border:1px solid #b8dde0; border-left:4px solid #009CA6; border-radius:6px; padding:16px 18px; margin:20px 0;">
+          <p style="margin:0 0 6px; font-size:1.1em; font-weight:700; color:#0e4a50;">Direct kiezen? Onze drie 4G-alarmhorloges naast elkaar</p>
+          <p style="margin:0 0 12px; font-size:0.94em; color:#263740;">Alle modellen werken binnen én buiten, bellen rechtstreeks naar familie (geen dure meldkamer) en zijn leverbaar met eigen simkaart óf gebruiksklaar met servicepakket.</p>
+          <div style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
+            <table style="width:100%; border-collapse:collapse; background:#ffffff; font-size:0.88em; min-width:560px;">
+              <thead>
+                <tr style="background:#009CA6; color:#ffffff; text-align:left;">
+                  <th style="padding:9px 10px;">Model</th>
+                  <th style="padding:9px 10px;">Batterijduur</th>
+                  <th style="padding:9px 10px;">Contactpersonen</th>
+                  <th style="padding:9px 10px;">Wijzerplaat &amp; extra</th>
+                  <th style="padding:9px 10px;">Prijs (los / pakket*)</th>
+                  <th style="padding:9px 10px;"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom:1px solid #d9e6e8;">
+                  <td style="padding:9px 10px;"><strong>Alarm Horloge Plus</strong><br><span style="font-size:0.84em; color:#007982; font-weight:600;">Meest gekozen</span></td>
+                  <td style="padding:9px 10px;">3 tot 4 dagen</td>
+                  <td style="padding:9px 10px;">Tot 10 nummers</td>
+                  <td style="padding:9px 10px;">Digitaal; extra schermen uit te zetten; NL stem</td>
+                  <td style="padding:9px 10px; white-space:nowrap;"><strong>€ 179 / € 149*</strong></td>
+                  <td style="padding:9px 10px; white-space:nowrap;"><a href="https://mijnsos.nl/alarm-horloge-plus-zwart" target="_blank" style="display:inline-block; background:#009CA6; color:#ffffff; text-decoration:none; font-weight:700; padding:6px 12px; border-radius:4px; font-size:0.86em;">Bekijk Plus →</a></td>
+                </tr>
+                <tr style="border-bottom:1px solid #d9e6e8;">
+                  <td style="padding:9px 10px;"><strong>Alarm Horloge Premium</strong><br><span style="font-size:0.84em; color:#555;">Lijkt op gewoon horloge</span></td>
+                  <td style="padding:9px 10px;">Ca. 24 uur<br><span style="font-size:0.84em; color:#555;">(elke nacht laden)</span></td>
+                  <td style="padding:9px 10px;">Tot 10 nummers</td>
+                  <td style="padding:9px 10px;">Analoog óf digitaal; groot helder scherm; NL stem</td>
+                  <td style="padding:9px 10px; white-space:nowrap;"><strong>€ 199 / € 169*</strong></td>
+                  <td style="padding:9px 10px; white-space:nowrap;"><a href="https://mijnsos.nl/alarm-horloge-premium" target="_blank" style="display:inline-block; background:#009CA6; color:#ffffff; text-decoration:none; font-weight:700; padding:6px 12px; border-radius:4px; font-size:0.86em;">Bekijk Premium →</a></td>
+                </tr>
+                <tr>
+                  <td style="padding:9px 10px;"><strong>Alarmhorloge MS-V10</strong><br><span style="font-size:0.84em; color:#555;">Voordeligste instap</span></td>
+                  <td style="padding:9px 10px;">Ca. 3 dagen</td>
+                  <td style="padding:9px 10px;">Maximaal 3 nummers</td>
+                  <td style="padding:9px 10px;">Live locatie volgen in app; voelbare SOS-knop</td>
+                  <td style="padding:9px 10px; white-space:nowrap;"><strong>€ 129 / € 99*</strong></td>
+                  <td style="padding:9px 10px; white-space:nowrap;"><a href="https://mijnsos.nl/alarm-horloge-4g-zwart" target="_blank" style="display:inline-block; background:#009CA6; color:#ffffff; text-decoration:none; font-weight:700; padding:6px 12px; border-radius:4px; font-size:0.86em;">Bekijk MS-V10 →</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin:10px 0 12px; font-size:0.83em; color:#4b5e63;">* Pakketprijs in combinatie met SIMbasis [€ 8,50 of € 9,50 p.m.] of SIMzeker (€ 12,50 p.m.). Met servicepakket ontvangt u het horloge 100% gebruiksklaar ingesteld. Altijd 30 dagen bedenktijd.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="https://mijnsos.nl/alarm-horloges/alarm-horloges" target="_blank" style="display:inline-block; background:#009CA6; color:#ffffff; text-decoration:none; font-weight:700; padding:9px 16px; border-radius:5px;">Alle alarmhorloges bekijken</a>
+            <a href="https://mijnsos.nl/keuzehulp" target="_blank" style="display:inline-block; background:#ffffff; color:#007982; border:1.5px solid #009CA6; text-decoration:none; font-weight:700; padding:8px 15px; border-radius:5px;">Twijfelt u? Doe de Keuzehulp (1 min.)</a>
+          </div>
+        </div>
+
+        <ul>
+          <li><strong>Kies mobiel 4G boven vast:</strong> een 4G-horloge werkt in de woonkamer, in de supermarkt en tijdens een wandeling; een vast systeem alleen binnen een paar meter van het basisstation.</li>
+          <li><strong>Kies zelf — eigen simkaart of zorgeloos servicepakket:</strong> een servicepakket met een doorlopend actieve simkaart voorkomt het risico op een leeg tegoed op het moment dat het ertoe doet, en neemt alle instelwerk uit handen. Wilt u liever een eigen simkaart plaatsen, dan kan dat ook.</li>
+          <li><strong>Valdetectie is standaard, geen luxe:</strong> bijna 120.000 SEH-bezoeken door valongevallen bij 65-plussers in 2024 laten zien waarom dit telt.</li>
+          <li><strong>Locatiebepaling tot op enkele meters:</strong> essentieel als de drager buiten valt of de weg kwijtraakt.</li>
+          <li><strong>mijnSOS levert gebruiksklaar:</strong> met een servicepakket komt het horloge volledig ingesteld en getest aan, met Nederlandstalige ondersteuning via <a href="tel:0403113777">040-3113777</a>.</li>
+        </ul>
+
+        <h2>Waarom de keuze voor een alarmhorloge draait om betrouwbaarheid</h2>
+        <p>Wat mijnSOS herhaaldelijk hoort van kinderen van alleenwonende ouders: "Ik kan mijn moeder niet bereiken, ze is gevallen en heeft uren op de grond gelegen omdat haar mobiel in de woonkamer lag." Het horloge dat dat had kunnen voorkomen bestaat, maar de keuze is verwarrend. Er zijn tientallen modellen, en de specificaties lezen als een technisch handboek.</p>
+        <p>De vergrijzing maakt die keuze urgenter dan ooit. Volgens het Centraal Bureau voor de Statistiek telt Nederland begin 2025 voor het eerst meer 65-plussers dan jongeren onder de 20 jaar, en in 2040 is een kwart van de bevolking 65 jaar of ouder.</p>
+        <p>Hieronder leest u in vijf heldere punten waar het echt om draait bij het kiezen van een alarmhorloge: niet de mooiste functielijst, maar de betrouwbaarheid van de verbinding, het draaggemak en de totale kosten over meerdere jaren. Want een horloge dat niet kan bellen op het moment van de val, is geen alarmhorloge.</p>
+
+        <h2>1. Waarom werkt een mobiel 4G-alarmhorloge beter dan een vast systeem binnenshuis?</h2>
+        <p>Een mobiel alarmhorloge werkt overal waar 4G-bereik is, terwijl een vast personenalarm alleen functioneert binnen een paar meter van het basisstation in huis. Dat verschil bepaalt of een oudere echt beschermd is, of alleen in de woonkamer.</p>
+        <p>De meeste valincidenten gebeuren niet op een vaste plek. Volgens VeiligheidNL belandden in 2024 bijna 120.000 Nederlanders van 65 jaar en ouder op de Spoedeisende Hulp na een valongeval — elke vier minuten één oudere. Een deel daarvan gebeurt in de tuin, bij de buren of tijdens een boodschap, precies de plekken waar een vast systeem niets doet.</p>
+
+        <h3>Het basisstation als blinde vlek</h3>
+        <p>Een traditioneel personenalarm bestaat uit een hanger en een kastje dat via de telefoonlijn of een vast modem belt. Stapt u de drempel over, dan bent u buiten bereik. Voor een actieve oudere die nog boodschappen doet of wandelt, is dat een blinde vlek van vele uren per dag.</p>
+
+        <h3>Eén apparaat voor binnen en buiten — met 4G klaar voor de toekomst</h3>
+        <p>Een 4G-horloge lost dat op met een ingebouwde simkaart en GPS. Geen kastje, geen wifi-afhankelijkheid. mijnSOS levert deze horloges met een spreek-luisterverbinding die met één druk op de knop direct contact legt, zodat de drager kan praten, of de val automatisch wordt herkend wanneer dat niet meer lukt. <strong>Let op het einde van 2G:</strong> Odido heeft 2G al uitgezet en KPN stopt op 1 december 2027. Controleer bij elk horloge dat niet alleen de locatie, maar ook het <em>telefoongesprek</em> over 4G loopt [bevestiging leverancier per model invullen].</p>
+
+        <h3>Locatie meegestuurd bij elk alarm</h3>
+        <p>Bij een mobiel systeem gaat de GPS- en wifi-locatie automatisch mee met het alarm (als directe Google Maps-link per sms bij de Plus en Premium, of live in de app bij de MS-V10). Wie reageert weet meteen waar de drager is, of dat nu thuis is of langs een fietspad.</p>
+
+        <h2>2. Welke simkaart hoort er in een alarmhorloge: eigen simkaart of servicepakket?</h2>
+        <p>Voor een alarmhorloge is een vaste, doorlopend actieve simkaart veiliger dan een prepaidkaart, omdat prepaid het risico op een leeg tegoed of een verlopen kaart op het slechtst denkbare moment met zich meebrengt. De simkaart is het hart van de verbinding, en daar wordt het vaakst op bespaard.</p>
+
+        <h3>Het stille falen van prepaid</h3>
+        <p>Een prepaidkaart kan onopgemerkt verlopen of leeglopen. Niemand merkt dat tot het moment dat het horloge probeert te bellen en faalt. Bij een alarmsysteem is dat geen ongemak maar een gat in de veiligheid. Bij mijnSOS heeft u wel de vrijheid om een los horloge met eigen simkaart te kiezen, maar wij adviseren een van onze twee servicepakketten: <strong>SIMbasis</strong> ([€ 8,50 / € 9,50] p.m., KPN-netwerk in NL) of <strong>SIMzeker</strong> (€ 12,50 p.m., automatisch wisselen tussen meerdere netwerken in heel Europa en hulp op afstand bij instellingen).</p>
+
+        <h3>Wat een servicepakket toevoegt</h3>
+        <p>Naast de altijd actieve simkaart bundelt een servicepakket de installatie, configuratie en Nederlandstalige support. Het apparaat komt volledig ingesteld en getest aan, klaar voor gebruik. Alle verschillen tussen eigen simkaart, SIMbasis en SIMzeker staan overzichtelijk op onze pagina <a href="https://mijnsos.nl/servicepakketten" target="_blank">Servicepakketten vergelijken →</a>.</p>
+
+        <h2>3. Waarom is automatische valdetectie geen luxe maar een basiseis?</h2>
+        <p>Automatische valdetectie zorgt dat het horloge zelfstandig alarm slaat bij een plotselinge val, ook als de drager bewusteloos raakt of de knop niet meer kan indrukken. Voor ouderen die alleen wonen is dit het verschil tussen minuten en uren wachten op hulp.</p>
+        <p>Neem een 82-jarige die alleen woont en in de badkamer uitglijdt. Stel dat ze haar arm bezeert en de SOS-knop niet kan indrukken. Zonder valdetectie wacht ze tot de schoonmaakhulp komt, mogelijk uren later. Met valdetectie herkent het horloge de val via de versnellingsmeter en slaat het zelf alarm. Volgens VeiligheidNL bedragen de directe medische zorgkosten van valongevallen inmiddels meer dan 1 miljard euro per jaar, en hoe langer iemand op de grond ligt, hoe ernstiger de gevolgen.</p>
+
+        <h3>Instelbaar op de drager — én eerlijk over de grenzen</h3>
+        <p>Goede valdetectie laat zich afstemmen. De mijnSOS Alarm Horloge Plus en Premium bieden <strong>9 gevoeligheidsniveaus</strong> (de MS-V10 biedt er 6). Een zeer actieve gebruiker wil minder vals alarm, een kwetsbare oudere juist meer gevoeligheid. mijnSOS configureert dit vooraf, zodat het horloge past bij de persoon en niet andersom. Wel eerlijk: geen enkele valdetectie herkent 100% van alle langzame of opgevangen vallen. De fysieke SOS-knop blijft daarom altijd de basis. Meer over de betrouwbaarheid leest u in ons artikel over <a href="https://mijnsos.nl/blog/valdetectie-voor-ouderen-hoe-werkt-het-in-een-alarmhorloge" target="_blank">valdetectie in een alarmhorloge</a>.</p>
+
+        <!-- BLOK 2 -->
+        <div style="background:#f6fbfb; border:1px solid #c5e3e6; border-left:4px solid #009CA6; border-radius:6px; padding:16px 18px; margin:22px 0;">
+          <p style="margin:0 0 6px; font-size:1.08em; font-weight:700; color:#0e4a50;">Weet u niet zeker of een horloge of een alarmknop beter past?</p>
+          <p style="margin:0 0 12px; font-size:0.94em; color:#263740;">Veel mantelzorgers twijfelen tussen een alarmhorloge om de pols (altijd zichtbaar, oogt als een gewoon horloge) en een losse alarmknop aan een koord (extra SOS-knop op het oplaadstation). Beantwoord vier korte vragen en zie direct welk toestel het beste aansluit.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="https://mijnsos.nl/keuzehulp" target="_blank" style="display:inline-block; background:#009CA6; color:#ffffff; text-decoration:none; font-weight:700; padding:9px 16px; border-radius:5px;">Start de Keuzehulp (1 minuut) →</a>
+            <a href="tel:0403113777" style="display:inline-block; background:#ffffff; color:#007982; border:1.5px solid #009CA6; text-decoration:none; font-weight:700; padding:8px 15px; border-radius:5px;">Of bel voor persoonlijk advies: 040-3113777</a>
+          </div>
+        </div>
+
+        <h2>4. Hoe vergelijkt u een alarmhorloge met een vaste meldkamerdienst?</h2>
+        <p>Een alarmhorloge dat naar familie belt verschilt fundamenteel van een vast systeem met meldkamerabonnement: het eerste geeft meer vrijheid en lagere doorlopende kosten, het tweede levert 24/7 professionele opvolging tegen een hoger maandbedrag. Welke past, hangt af van het netwerk rond de drager.</p>
+        <p>Belangrijk om te weten: abonnementskosten worden zelden vergoed. Zorginstituut Nederland bevestigt dat personenalarmering tot de hulpmiddelen behoort die uit het basispakket vergoed kunnen worden, maar de abonnementskosten worden als normaal gebruik beschouwd en komen niet voor vergoeding in aanmerking. Aanvullende zorgverzekeringen vergoeden alleen een aansluiting op een erkende <strong>meldkamer</strong> (met WDTM-keurmerk), niet een alarmhorloge dat rechtstreeks de familie belt. De doorlopende kosten draagt u dus meestal zelf.</p>
+
+        <div style="overflow-x:auto; -webkit-overflow-scrolling:touch; margin:14px 0;">
+          <table style="width:100%; border-collapse:collapse; background:#ffffff; font-size:0.92em; min-width:500px; border:1px solid #d9e6e8;">
+            <thead>
+              <tr style="background:#f1f6f7; text-align:left; border-bottom:2px solid #009CA6;">
+                <th style="padding:9px 10px; width:24%;">Criterium</th>
+                <th style="padding:9px 10px; width:38%;">mijnSOS alarmhorloge (familie bellen)</th>
+                <th style="padding:9px 10px;">Vast systeem met meldkamer</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid #e3ecef;">
+                <td style="padding:9px 10px;"><strong>Bereik</strong></td>
+                <td style="padding:9px 10px;">Binnen en buiten, overal 4G</td>
+                <td style="padding:9px 10px;">Alleen rond basisstation in huis</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e3ecef;">
+                <td style="padding:9px 10px;"><strong>Kosten over 3 jaar</strong></td>
+                <td style="padding:9px 10px;">€ 405 tot € 475 totaal (toestel + 36 mnd SIMbasis à € 8,50)*</td>
+                <td style="padding:9px 10px;">Vaak € 720 tot € 1.250+ (€ 20–35 p.m. + aansluitkosten)</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e3ecef;">
+                <td style="padding:9px 10px;"><strong>Opvolging</strong></td>
+                <td style="padding:9px 10px;">Tot 10 familieleden of buren één voor één</td>
+                <td style="padding:9px 10px;">Professionele meldkamer 24/7</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e3ecef;">
+                <td style="padding:9px 10px;"><strong>Vergoeding &amp; keurmerk</strong></td>
+                <td style="padding:9px 10px;">Geen vergoeding / geen WDTM-keurmerk (vereist meldkamer)</td>
+                <td style="padding:9px 10px;">Soms deels vergoed via aanvullende polis of Wmo</td>
+              </tr>
+              <tr>
+                <td style="padding:9px 10px;"><strong>Vrijheid drager</strong></td>
+                <td style="padding:9px 10px;">Hoog, altijd om de pols — ook buiten</td>
+                <td style="padding:9px 10px;">Beperkt tot de woning</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.85em; color:#555; margin-top:-6px;">* Bij aanpassing van SIMbasis naar € 9,50 komt het 3-jaarsbedrag uit op € 441 tot € 511 — nog altijd honderden euro's lager dan een meldkamer.</p>
+
+        <p><strong>Wanneer is een meldkamer wél de betere keuze?</strong> Is er een betrokken kind of buur die alarmen kan opvolgen, dan is een horloge dat naar familie belt meestal voldoende en aanzienlijk voordeliger. Is er niemand in de buurt die kan opnemen, of heeft uw ouder recht op vergoeding via de zorgverzekeraar of Wmo? Dan is een systeem met meldkamer verstandiger.</p>
+
+        <h2>5. Hoe stelt u een alarmhorloge in voor een ouder familielid?</h2>
+        <p>Een alarmhorloge instellen voor uw ouders draait om drie dingen: de juiste contactpersonen programmeren, de valdetectie afstemmen en de drager laten oefenen met het indrukken van de knop. De techniek mag niet bij de oudere zelf liggen.</p>
+
+        <h3>Gebruiksklaar geleverd neemt de drempel weg</h3>
+        <p>De grootste fout is een horloge kopen dat de oudere zelf moet configureren. mijnSOS levert het apparaat volledig ingesteld, getest en klaar voor gebruik wanneer u een servicepakket kiest, inclusief gratis installatieservice. Het komt aan, u doet het om, het werkt.</p>
+
+        <h3>De alarmnummers goed inrichten</h3>
+        <p>Programmeer meerdere contactpersonen in volgorde. Belt het horloge de eerste niet-bereikbare contactpersoon, dan gaat het na 15 seconden automatisch door naar de volgende. Op de Alarm Horloge Plus en Premium kunt u tot 10 nummers instellen (op de MS-V10 maximaal 3). Test de keten één keer volledig door op een rustig moment, en sla het nummer van het horloge op in de telefoon van alle contactpersonen zodat een alarmoproep direct wordt herkend.</p>
+
+        <h3>Het gesprek met uw ouder — en een vaste oplaadroutine</h3>
+        <p>De techniek is het halve werk. Veel ouderen ervaren een alarmhorloge eerst als een teken dat het minder gaat. Presenteer het als vrijheid: langer zelfstandig wonen en bewegen, zonder dat u als kind of mantelzorger constant ongerust bent. Spreek meteen een vaste oplaadroutine af die past bij het gekozen model:</p>
+        <ul>
+          <li><strong>Alarm Horloge Premium:</strong> laad het horloge <strong>elke avond</strong> op het nachtkastje op (batterijduur circa 24 uur).</li>
+          <li><strong>Alarm Horloge Plus en MS-V10:</strong> laad het horloge <strong>elke 3 tot 4 dagen</strong> op (bijvoorbeeld op vaste dagen zoals maandag en donderdag).</li>
+        </ul>
+
+        <h2>Veelgestelde vragen</h2>
+
+        <h3>Wat is het beste alarmhorloge voor ouderen?</h3>
+        <p>Het beste alarmhorloge combineert een betrouwbare 4G-verbinding, automatische valdetectie en GPS-locatiebepaling, zodat het binnen en buiten werkt zonder basisstation. Zoekt u een lange batterijduur (3 tot 4 dagen) en maximale eenvoud, kies dan het <a href="https://mijnsos.nl/alarm-horloge-plus-zwart" target="_blank">mijnSOS Alarm Horloge Plus (€ 179 los / € 149 met pakket)</a>. Wilt u een klassieke analoge wijzerplaat die oogt als een gewoon horloge, dan past het <a href="https://mijnsos.nl/alarm-horloge-premium" target="_blank">Alarm Horloge Premium (€ 199 los / € 169 met pakket)</a> het best.</p>
+
+        <h3>Welke zorgverzekering vergoedt personenalarmering?</h3>
+        <p>Personenalarmering kan vanuit het basispakket van de zorgverzekering vergoed worden bij een medische indicatie, maar volgens Zorginstituut Nederland worden de abonnementskosten meestal niet vergoed. Aanvullende polissen en de Wmo vergoeden alleen alarmering met een erkende meldkamer. Een alarmhorloge dat rechtstreeks de familie belt (zoals mijnSOS) komt daar niet voor in aanmerking, maar is over drie jaar vaak alsnog voordeliger.</p>
+
+        <h3>Bestaat er een alarmhorloge met valdetectie voor ouderen zonder abonnement?</h3>
+        <p>Ja. Alle alarmhorloges van mijnSOS werken zonder duur meldkamerabonnement door rechtstreeks familie of mantelzorgers te bellen. U betaalt óf alleen het losse horloge met een eigen simkaart (vanaf € 129), óf de lagere pakketprijs met een optioneel servicepakket voor de simkaart en installatie (vanaf [€ 8,50 / € 9,50] per maand), in plaats van € 20 tot € 35 per maand voor een meldkamer.</p>
+
+        <h3>Welke smartwatch is het beste voor senioren?</h3>
+        <p>Een gewone smartwatch (zoals een Apple Watch of Samsung Galaxy Watch) is voor veel ouderen minder geschikt als alarmhorloge, omdat die afhankelijk is van een smartphone, kleine menu's heeft en vaak dagelijks via een app bediend moet worden. Een speciaal alarmhorloge voor senioren heeft een eigen simkaart en één duidelijke SOS-knop, zonder ingewikkelde apps. Op de mijnSOS Alarm Horloge Plus en Premium kunnen wij alle extra schermen zelfs vooraf uitzetten, zodat alleen de tijd en de alarmknop overblijven.</p>
+
+        <h3>Hoe nauwkeurig is de GPS-locatie van een alarmhorloge buiten?</h3>
+        <p>De GPS-locatie van een modern 4G-alarmhorloge is buiten doorgaans nauwkeurig tot op enkele meters, afhankelijk van de omgeving en het zicht op de hemel. Binnenshuis vult wifi-locatiebepaling het signaal aan. Bij elk alarm stuurt het horloge de locatie automatisch mee, zodat familie direct ziet waar de drager zich bevindt.</p>
+
+        <p><strong>Lees ook:</strong> <a href="https://mijnsos.nl/blog/alarmhorloge-of-noodknop-voor-ouderen-voor-en-nadelen-vergeleken" target="_blank">Alarmhorloge of noodknop voor ouderen: voor- en nadelen vergeleken</a></p>
+
+        <!-- BLOK 3 -->
+        <div style="background:#eef8f9; border:1.5px solid #009CA6; border-radius:6px; padding:18px 20px; margin:24px 0 18px;">
+          <p style="margin:0 0 6px; font-size:1.12em; font-weight:700; color:#0e4a50;">Klaar om het juiste alarmhorloge te kiezen?</p>
+          <p style="margin:0 0 14px; font-size:0.95em; color:#1c2b30;">Onze klanten beoordelen mijnSOS met een <strong>8,9 uit 1.210 beoordelingen</strong> (WebwinkelKeur). Bestelt u op werkdagen vóór 13.00 uur (met ingevuld installatieformulier), dan verzenden wij dezelfde dag nog — met <strong>30 dagen bedenktijd</strong>.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <a href="https://mijnsos.nl/alarm-horloges/alarm-horloges" target="_blank" style="display:inline-block; background:#009CA6; color:#ffffff; text-decoration:none; font-weight:700; padding:10px 18px; border-radius:5px;">Bekijk alle alarmhorloges →</a>
+            <a href="https://mijnsos.nl/keuzehulp" target="_blank" style="display:inline-block; background:#ffffff; color:#007982; border:1.5px solid #009CA6; text-decoration:none; font-weight:700; padding:9px 16px; border-radius:5px;">Doe de Keuzehulp (1 min.)</a>
+            <a href="tel:0403113777" style="display:inline-block; background:#ffffff; color:#007982; border:1.5px solid #009CA6; text-decoration:none; font-weight:700; padding:9px 16px; border-radius:5px;">Bel direct: 040-3113777</a>
+          </div>
+        </div>
+
+        <h3>Bronnen</h3>
+        <ul>
+          <li><a href="https://www.cbs.nl/nl-nl/visualisaties/dashboard-bevolking/bevolkingsgroei/toekomst" target="_blank" rel="noopener">Centraal Bureau voor de Statistiek (CBS) — Bevolking in de toekomst</a></li>
+          <li><a href="https://www.veiligheid.nl/kennisaanbod/infographic/infographic-valongevallen-65-plussers" target="_blank" rel="noopener">VeiligheidNL — Infographic Valongevallen 65-plussers (2024)</a> &amp; <a href="https://www.veiligheid.nl/kennisaanbod/valpreventie-bij-ouderen" target="_blank" rel="noopener">Valpreventie bij ouderen</a></li>
+          <li><a href="https://www.zorginstituutnederland.nl/verzekerde-zorg/a/alarmeringsapparatuur-personenalarmering-zvw" target="_blank" rel="noopener">Zorginstituut Nederland — Alarmeringsapparatuur / personenalarmering (Zvw)</a></li>
+          <li><a href="https://www.rijksoverheid.nl/onderwerpen/zorg-en-ondersteuning-thuis/vraag-en-antwoord/wanneer-krijg-ik-personenalarmering-voor-thuis-vergoed" target="_blank" rel="noopener">Rijksoverheid — Wanneer krijg ik personenalarmering voor thuis vergoed?</a></li>
+        </ul>
+      </div>
+    </article>
+  </main>
+</div>
+
+<script>
+function setView(mode) {
+  const stage = document.getElementById('stage');
+  const admin = document.getElementById('adminPanel');
+  document.getElementById('btnDesktop').classList.toggle('active', mode === 'desktop');
+  document.getElementById('btnMobile').classList.toggle('active', mode === 'mobile');
+  document.getElementById('btnAdmin').classList.toggle('active', mode === 'admin');
+  if (mode === 'admin') {
+    stage.style.display = 'none';
+    admin.classList.add('show');
+  } else {
+    admin.classList.remove('show');
+    stage.style.display = 'block';
+    stage.classList.toggle('mobile', mode === 'mobile');
+  }
+}
+function copyMagentoHtml() {
+  const html = document.querySelector('#stage .prose').innerHTML.trim();
+  navigator.clipboard.writeText(html).then(() => {
+    document.getElementById('copyStatus').textContent = '✓ Gekopieerd! Plak nu via Show / Hide Editor (of <> Broncode) in Amasty Blog.';
+  });
+}
+</script>
+</body>
+</html>
